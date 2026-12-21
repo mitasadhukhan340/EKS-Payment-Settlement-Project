@@ -1,0 +1,46 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: payments-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: payments
+      rules:
+        - alert: PodRestartingFrequently
+          expr: increase(kube_pod_container_status_restarts_total{namespace='payments'}[15m]) > 3
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: A payments container restarted more than 3 times in 15 minutes
+        - alert: PodsPending
+          expr: sum(kube_pod_status_phase{namespace='payments',phase='Pending'}) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Pods in payments have been Pending for 5 minutes
+        - alert: DeploymentReplicasUnavailable
+          expr: kube_deployment_status_replicas_available{namespace='payments'} < kube_deployment_spec_replicas{namespace='payments'}
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: A payments deployment has fewer available replicas than desired
+        - alert: HpaAtMaxReplicas
+          expr: kube_horizontalpodautoscaler_status_current_replicas{namespace='payments'} == kube_horizontalpodautoscaler_spec_max_replicas{namespace='payments'}
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: An HPA has been at its maximum for 10 minutes
+        - alert: NodeMemoryPressure
+          expr: kube_node_status_condition{condition='MemoryPressure',status='true'} == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: A node reports memory pressure
