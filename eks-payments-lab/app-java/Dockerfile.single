@@ -1,0 +1,4 @@
+FROM maven:3.9-eclipse-temurin-21
+COPY . .
+RUN mvn -q -B package -DskipTests
+CMD ["java","-jar","target/demo-0.0.1-SNAPSHOT.jar"]

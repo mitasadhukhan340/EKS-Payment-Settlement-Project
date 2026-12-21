@@ -1,0 +1,7 @@
+
+apiVersion: v2
+name: microservice
+description: Generic chart for the payments lab services
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

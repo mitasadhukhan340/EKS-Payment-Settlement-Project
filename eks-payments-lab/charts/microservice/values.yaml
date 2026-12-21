@@ -1,0 +1,22 @@
+name: payment-api
+image:
+  repository: ""
+  tag: ""
+replicaCount: 2
+port: 8080
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+secret:
+  enabled: false
+hpa:
+  enabled: true
+  min: 2
+  max: 10
+  cpuTarget: 60
+ingress:
+  enabled: true
+  path: /payment

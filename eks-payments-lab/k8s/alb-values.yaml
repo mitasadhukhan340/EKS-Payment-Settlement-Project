@@ -1,0 +1,8 @@
+clusterName: payments-dev
+region: ap-south-1
+vpcId: vpc-0edc92553e5167724
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::128425594280:role/payments-dev-alb-controller

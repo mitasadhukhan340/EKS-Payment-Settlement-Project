@@ -1,0 +1,13 @@
+autoDiscovery:
+  clusterName: payments-dev
+awsRegion: ap-south-1
+rbac:
+  serviceAccount:
+    create: true
+    name: cluster-autoscaler
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::128425594280:role/payments-dev-cluster-autoscaler
+image:
+  tag: v1.36.0
+extraArgs:
+  scale-down-unneeded-time: 5m
