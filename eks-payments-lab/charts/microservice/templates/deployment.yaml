@@ -53,13 +53,13 @@ spec:
             {{- end }}
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /does-not-exist
               port: {{ .Values.port }}
             initialDelaySeconds: 3
             periodSeconds: 5
           livenessProbe:
             httpGet:
-              path: /healthz
+              path: /does-not-exist
               port: {{ .Values.port }}
             initialDelaySeconds: 10
             periodSeconds: 10
