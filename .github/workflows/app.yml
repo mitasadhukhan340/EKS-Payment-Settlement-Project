@@ -1,0 +1,51 @@
+name: app
+on:
+  push:
+    branches: [main]
+    paths: ['eks-payments-lab/app/**', 'eks-payments-lab/charts/**']
+  pull_request:
+    paths: ['eks-payments-lab/app/**', 'eks-payments-lab/charts/**']
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-scan-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build --platform linux/amd64 -t payments-app:ci eks-payments-lab/app
+      - name: Scan with Trivy, fail on critical
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: payments-app:ci
+          severity: CRITICAL
+          exit-code: '1'
+      - name: Helm lint
+        run: helm lint eks-payments-lab/charts/microservice --set image.repository=x --set image.tag=y
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+      - uses: aws-actions/amazon-ecr-login@v2
+        if: github.ref == 'refs/heads/main'
+        id: ecr
+      - name: Push image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          TAG=${GITHUB_SHA::7}
+          IMAGE=${{ steps.ecr.outputs.registry }}/payments-app
+          docker tag payments-app:ci $IMAGE:$TAG
+          docker push $IMAGE:$TAG
+          echo "IMAGE=$IMAGE" >> $GITHUB_ENV
+          echo "TAG=$TAG" >> $GITHUB_ENV
+      - name: Deploy with Helm (auto rollback on failure)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          aws eks update-kubeconfig --name payments-dev --region ap-south-1
+          for svc in payment-api ledger-svc; do
+            helm upgrade --install $svc eks-payments-lab/charts/microservice -n payments --reuse-values --set image.repository=$IMAGE --set image.tag=$TAG --atomic --timeout 5m
+          done
