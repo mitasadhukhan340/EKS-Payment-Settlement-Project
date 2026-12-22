@@ -47,5 +47,5 @@ jobs:
         run: |
           aws eks update-kubeconfig --name payments-dev --region ap-south-1
           for svc in payment-api ledger-svc; do
-            helm upgrade --install $svc eks-payments-lab/charts/microservice -n payments --reuse-values --set image.repository=$IMAGE --set image.tag=$TAG --atomic --timeout 5m
+            helm upgrade --install $svc eks-payments-lab/charts/microservice -n payments --reuse-values --set image.repository=$IMAGE --set image.tag=broken-tag-test --atomic --timeout 5m
           done
