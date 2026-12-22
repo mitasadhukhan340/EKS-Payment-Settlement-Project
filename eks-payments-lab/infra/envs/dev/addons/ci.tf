@@ -23,7 +23,8 @@ data "aws_iam_policy_document" "gha_trust" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:*"]
+      values = ["repo:${var.github_repo}:*",
+      "repo:mitasadhukhan340@351820921/EKS-Payment-Settlement-Project@1443891982:*"]
     }
   }
 }
@@ -32,8 +33,8 @@ resource "aws_iam_role" "gha" {
   name               = "payments-lab-github-actions"
   assume_role_policy = data.aws_iam_policy_document.gha_trust.json
   tags = {
-  pipeline-test = "true"
-}
+    pipeline-test = "true"
+  }
 }
 
 resource "aws_iam_role_policy_attachment" "gha_admin" {
